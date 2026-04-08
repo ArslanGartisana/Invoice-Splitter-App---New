@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <!-- Background -->
+  <rect width="192" height="192" rx="38" fill="#060f20"/>
+
+  <!-- Subtle radial glow -->
+  <radialGradient id="glow" cx="50%" cy="40%" r="55%">
+    <stop offset="0%" stop-color="#1c3a6e" stop-opacity="0.8"/>
+    <stop offset="100%" stop-color="#060f20" stop-opacity="0"/>
+  </radialGradient>
+  <rect width="192" height="192" rx="38" fill="url(#glow)"/>
+
+  <!-- Document body -->
+  <rect x="46" y="28" width="100" height="128" rx="12" fill="#0f2445"/>
+  <rect x="46" y="28" width="100" height="128" rx="12" fill="none" stroke="#1e3a60" stroke-width="1.5"/>
+
+  <!-- Folded corner -->
+  <path d="M120 28 L146 54 L120 54 Z" fill="#0d1e3a"/>
+  <path d="M120 28 L146 54" stroke="#1e3a60" stroke-width="1.5"/>
+
+  <!-- Teal accent line (header) -->
+  <rect x="60" y="68" width="72" height="8" rx="4" fill="#5eead4"/>
+
+  <!-- Content lines -->
+  <rect x="60" y="86" width="55" height="6" rx="3" fill="#2a4a7a"/>
+  <rect x="60" y="100" width="65" height="6" rx="3" fill="#2a4a7a"/>
+  <rect x="60" y="114" width="45" height="6" rx="3" fill="#2a4a7a"/>
+
+  <!-- Divider -->
+  <line x1="60" y1="130" x2="132" y2="130" stroke="#1e3a60" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+  <!-- Total row -->
+  <rect x="60" y="140" width="35" height="6" rx="3" fill="#3a5a8a"/>
+  <rect x="97" y="140" width="35" height="6" rx="4" fill="#5eead4" opacity="0.9"/>
+</svg>

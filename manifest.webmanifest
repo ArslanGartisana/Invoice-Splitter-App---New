@@ -1,0 +1,44 @@
+{
+  "name": "Invoice Splitter Pro",
+  "short_name": "InvoiceSplit",
+  "description": "Generate randomized invoice rows for accounting — offline-ready PWA",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#060f20",
+  "theme_color": "#060f20",
+  "lang": "he",
+  "dir": "rtl",
+  "categories": ["finance", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Generate Rows",
+      "short_name": "Generate",
+      "description": "Open the generator with sample data loaded",
+      "url": "./?action=sample",
+      "icons": [{ "src": "icons/icon-192.svg", "sizes": "192x192" }]
+    }
+  ]
+}

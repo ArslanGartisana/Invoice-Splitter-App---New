@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Invoice Random Rows Generator — generate randomized invoice rows for accounting" />
+
+  <!-- PWA Core -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#060f20" />
+
+  <!-- iOS PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="InvoiceSplit" />
+  <link rel="apple-touch-icon" href="icons/icon-192.svg" />
+
+  <!-- Android / Chrome PWA -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="application-name" content="InvoiceSplit" />
+
+  <!-- Icons -->
+  <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap" />
+
+  <link rel="stylesheet" href="styles.css" />
+  <title>Invoice Splitter Pro</title>
+</head>
+<body>
+
+  <!-- PWA Install Banner -->
+  <div id="installBanner" class="install-banner" hidden>
+    <svg class="banner-icon" viewBox="0 0 20 20" fill="none">
+      <path d="M10 2v10m0 0l-3-3m3 3l3-3M3 16h14" stroke="#5eead4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>התקן כאפליקציה על המכשיר שלך</span>
+    <div class="banner-actions">
+      <button id="installBtn" class="btn-install">התקן</button>
+      <button id="dismissBannerBtn" class="btn-dismiss" aria-label="סגור">✕</button>
+    </div>
+  </div>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="7" y="2" width="22" height="30" rx="4" fill="#1c3a6e"/>
+          <rect x="11" y="9" width="14" height="3" rx="1.5" fill="#5eead4"/>
+          <rect x="11" y="15" width="10" height="2.5" rx="1.25" fill="#4a7fc1"/>
+          <rect x="11" y="20" width="12" height="2.5" rx="1.25" fill="#4a7fc1"/>
+          <rect x="11" y="25" width="8" height="2.5" rx="1.25" fill="#4a7fc1"/>
+        </svg>
+        <h1 class="brand-title">Invoice Splitter <span class="brand-accent">Pro</span></h1>
+      </div>
+      <button id="headerInstallBtn" class="header-install-btn" hidden aria-label="Install app">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 2v8m0 0L5 7m3 3 3-3M2 13h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        התקן
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="layout">
+
+      <!-- ===== RESULTS PANEL ===== -->
+      <section class="panel results-panel" aria-label="Results">
+        <h2 class="panel-title">ملخص / תוצאות</h2>
+
+        <div class="summary" role="region" aria-label="Totals summary">
+          <div class="card">
+            <div class="card-label">מספר שורות</div>
+            <div class="card-value" id="sumRows">0</div>
+          </div>
+          <div class="card">
+            <div class="card-label">סה״כ ללא מע״מ</div>
+            <div class="card-value mono" id="sumBase">0.00</div>
+          </div>
+          <div class="card">
+            <div class="card-label">סה״כ מע״מ</div>
+            <div class="card-value mono" id="sumVat">0.00</div>
+          </div>
+          <div class="card highlight">
+            <div class="card-label">סה״כ לתשלום</div>
+            <div class="card-value mono" id="sumTotal">0.00</div>
+          </div>
+        </div>
+
+        <div class="table-wrap" role="region" aria-label="Invoice rows">
+          <table>
+            <!-- thead is rebuilt dynamically by JS based on optional columns -->
+            <thead id="tableHead"></thead>
+            <tbody id="tbody" aria-live="polite">
+              <tr>
+                <td colspan="11" class="empty">
+                  <span>لا توجد نتائج بعد</span>
+                  <small>מלא את הטופס ולחץ Generate Rows</small>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="note">
+          <strong>ללא מע״מ</strong> — מספרים שלמים המסתיימים ב‑.00, אקראיים בין מינימום למקסימום.
+          <strong>מספר</strong> — מתחיל מהמספר שנבחר, עולה בקפיצות +2/+3/+5 לא‑עקביות.
+        </p>
+      </section>
+
+      <!-- ===== FORM PANEL ===== -->
+      <section class="panel form-panel" aria-label="Generator settings">
+
+        <!-- Company Info -->
+        <details class="form-section" open>
+          <summary class="section-summary">
+            <span>פרטי חברה</span>
+            <span class="chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="mini-grid">
+            <div class="field">
+              <label for="companyNameField">שם</label>
+              <input id="companyNameField" placeholder="אופציונלי — יופיע בטבלה אם מולא" autocomplete="organization" />
+            </div>
+            <div class="field">
+              <label for="companyHpField">ח.פ</label>
+              <input id="companyHpField" placeholder="אופציונלי — יופיע בטבלה אם מולא" />
+            </div>
+          </div>
+        </details>
+
+        <!-- Client / Document -->
+        <details class="form-section" open>
+          <summary class="section-summary">
+            <span>פרטי לקוח / מסמך</span>
+            <span class="chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="form-grid">
+            <div class="field">
+              <label for="forField">עבור</label>
+              <input id="forField" value="עבור עבודות ריצוף" />
+            </div>
+            <div class="field">
+              <label for="toField">לכבוד</label>
+              <input id="toField" value="מאסטר שיפוצים" />
+            </div>
+            <div class="field">
+              <label for="idField">ח.פ / ת.ז</label>
+              <input id="idField" value="208527770" />
+            </div>
+            <div class="field">
+              <label for="notesField">תיאור נוסף</label>
+              <input id="notesField" placeholder="אופציונלי" />
+            </div>
+          </div>
+        </details>
+
+        <!-- Generation Parameters -->
+        <details class="form-section" open>
+          <summary class="section-summary">
+            <span>פרמטרים · إعدادات التوليد</span>
+            <span class="chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="form-grid">
+            <div class="field">
+              <label for="vatField">מע״מ %</label>
+              <input id="vatField" type="number" min="0" step="0.01" value="18" inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label for="minField">מינימום לשורה</label>
+              <input id="minField" type="number" min="0" step="1" value="9000" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="maxField">מקסימום לשורה</label>
+              <input id="maxField" type="number" min="0" step="1" value="9999" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="rowsField">عدد الصفوف المطلوب</label>
+              <input id="rowsField" type="number" min="1" step="1" value="6" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="invoiceStartField">מספר התחלתי</label>
+              <input id="invoiceStartField" value="01/000748" />
+            </div>
+            <div class="field">
+              <label for="monthField">شهر البداية</label>
+              <input id="monthField" type="month" value="2026-02" />
+            </div>
+            <div class="field">
+              <label for="monthsSpanField">التوزيع على كم شهر</label>
+              <input id="monthsSpanField" type="number" min="1" step="1" value="1" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="timeStartField">من ساعة</label>
+              <input id="timeStartField" type="time" value="08:00" />
+            </div>
+            <div class="field">
+              <label for="timeEndField">إلى ساعة</label>
+              <input id="timeEndField" type="time" value="18:00" />
+            </div>
+            <div class="field field-full">
+              <label for="exportNameField">اسم الملف عند التنزيل / الاستيراد</label>
+              <input id="exportNameField" value="invoice_rows_february_2026" />
+            </div>
+            <div class="field field-full">
+              <label for="freeNotes">ملاحظات</label>
+              <textarea id="freeNotes" placeholder="اختياري"></textarea>
+            </div>
+          </div>
+        </details>
+
+        <!-- Action Buttons -->
+        <div class="buttons">
+
+          <!-- Row 1: Generate (replaces all) -->
+          <button id="generateBtn" class="btn btn-primary">
+            <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Generate Rows
+          </button>
+
+          <!-- Row 2: Generate+ (adds on top) -->
+          <button id="generatePlusBtn" class="btn btn-primary-plus">
+            <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Generate Rows+
+          </button>
+
+          <!-- Row 3: Utilities -->
+          <button id="sampleBtn" class="btn">
+            <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5 6h6M5 9h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Load Sample
+          </button>
+          <button id="copyBtn" class="btn">
+            <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3 11V3h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Copy Table
+          </button>
+          <button id="csvBtn" class="btn">
+            <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0L5 7m3 3 3-3M3 13h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Export CSV
+          </button>
+          <button id="gsBtn" class="btn btn-blue">
+            <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M2 6h12M6 6v8" stroke="currentColor" stroke-width="1.5"/></svg>
+            Google Sheets
+          </button>
+          <button id="clearBtn" class="btn btn-danger">
+            <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 4h10l-1 9H4L3 4zm2-2h6M6 7v4M10 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Clear
+          </button>
+        </div>
+
+        <div id="statusBox" class="status" role="alert" aria-live="polite"></div>
+
+        <p class="note">
+          לא ניתן ליצור Google Sheet ישירות ללא Google API.
+          <strong>Google Sheets</strong> מוריד CSV עם BOM מוכן לייבוא ישיר —
+          תאריכים ושעות מיוצאים כטקסט רגיל (Canva-safe).
+        </p>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

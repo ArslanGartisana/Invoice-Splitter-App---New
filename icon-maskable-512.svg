@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Full bleed background (maskable: icon may be clipped to any shape) -->
+  <rect width="512" height="512" fill="#060f20"/>
+
+  <!-- Glow background -->
+  <radialGradient id="glowM" cx="50%" cy="45%" r="60%">
+    <stop offset="0%" stop-color="#1c3a6e" stop-opacity="0.85"/>
+    <stop offset="100%" stop-color="#060f20" stop-opacity="0"/>
+  </radialGradient>
+  <rect width="512" height="512" fill="url(#glowM)"/>
+
+  <!--
+    Safe zone for maskable icons: center 80% (approx 205px inset from each edge by ~51px).
+    All meaningful content is within x:102–410, y:102–410.
+  -->
+
+  <!-- Document body — centered within safe zone -->
+  <rect x="142" y="106" width="228" height="298" rx="26" fill="#0f2445"/>
+  <rect x="142" y="106" width="228" height="298" rx="26" fill="none" stroke="#1e3a60" stroke-width="2.5"/>
+
+  <!-- Folded corner -->
+  <path d="M298 106 L370 178 L298 178 Z" fill="#0d1e3a"/>
+  <path d="M298 106 L370 178" stroke="#1e3a60" stroke-width="2.5"/>
+
+  <!-- Teal accent header -->
+  <rect x="172" y="202" width="168" height="20" rx="10" fill="#5eead4"/>
+
+  <!-- Content lines -->
+  <rect x="172" y="238" width="124" height="13" rx="6.5" fill="#2a4a7a"/>
+  <rect x="172" y="262" width="148" height="13" rx="6.5" fill="#2a4a7a"/>
+  <rect x="172" y="286" width="100" height="13" rx="6.5" fill="#2a4a7a"/>
+  <rect x="172" y="310" width="136" height="13" rx="6.5" fill="#2a4a7a"/>
+
+  <!-- Divider -->
+  <line x1="172" y1="340" x2="370" y2="340" stroke="#1e3a60" stroke-width="2.5" stroke-dasharray="8 6"/>
+
+  <!-- Total row -->
+  <rect x="172" y="357" width="80" height="16" rx="8" fill="#3a5a8a"/>
+  <rect x="260" y="357" width="80" height="16" rx="8" fill="#5eead4" opacity="0.9"/>
+</svg>
