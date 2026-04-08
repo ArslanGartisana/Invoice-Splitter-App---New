@@ -378,8 +378,9 @@ function rowsToCSV(rows) {
     // Date & time — ="value" forces plain text in Google Sheets (Canva-safe)
     cells.push(`"=""${r.dateText}"""`, `"=""${r.timeText}"""`);
 
-    // Numeric columns — unquoted so Google Sheets imports as real numbers
-    cells.push(r.base.toFixed(2), r.vat.toFixed(2), r.total.toFixed(2));
+    // Numeric columns — TEXT formula forces "#,##0.00" display in Google Sheets
+    const fmt = (n) => `"=TEXT(${n.toFixed(2)},""#,##0.00"")"`;
+    cells.push(fmt(r.base), fmt(r.vat), fmt(r.total));
 
     csvRows.push(cells.join(','));
   }
