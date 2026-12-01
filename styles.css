@@ -3,6 +3,13 @@
    Dark navy theme, RTL-first, mobile-responsive PWA layout
    ============================================================ */
 
+@font-face {
+  font-family: 'Syne';
+  src: url('assets/Syne.ttf') format('truetype');
+  font-weight: 400 800;
+  font-display: swap;
+}
+
 /* ---------- Design Tokens ---------- */
 :root {
   --bg:          #060f20;
@@ -399,7 +406,7 @@ input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(0.7); cur
 /* ---------- Buttons ---------- */
 .buttons {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin-top: 16px;
   margin-bottom: 4px;
@@ -424,6 +431,7 @@ input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(0.7); cur
 }
 .btn:hover  { background: #112040; border-color: #2d4b70; }
 .btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.55; cursor: default; transform: none; }
 .btn-icon { width: 15px; height: 15px; flex-shrink: 0; }
 
 /* Generate Rows — full width, green */
@@ -525,7 +533,6 @@ tbody tr { animation: fadeIn 0.2s ease both; }
   .buttons { grid-template-columns: 1fr 1fr; }
   .btn-primary      { grid-column: 1 / -1; }
   .btn-primary-plus { grid-column: 1 / -1; }
-  .btn-blue         { grid-column: 1 / -1; }
 }
 
 /* ---------- Responsive: Small Mobile (≤ 480px) ---------- */

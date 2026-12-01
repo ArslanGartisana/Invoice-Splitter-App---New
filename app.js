@@ -1,13 +1,4 @@
-/**
- * Invoice Splitter Pro — app.js  (v2)
- *
- * Changes from v1:
- *  1. שם / ח.פ columns appear in table & exports only when filled
- *  2. CSV numeric columns exported unquoted → Google Sheets auto-formats as numbers with commas
- *  3. Date / time exported as ="value" formula → forces plain text in Google Sheets (Canva-safe)
- *  4. Generate Rows+ button — prepends new rows without clearing existing ones
- *  5. Per-row delete button (✕) — removes individual rows from the table
- */
+/** Invoice Splitter Pro — row generation, table and local downloads. */
 
 /* ============================================================
    1. STATE
@@ -16,8 +7,9 @@
 let rowIdCounter = 0; // monotonically increasing unique ID per row
 
 const state = {
-  rows:          [],   // all current rows (each has ._id)
-  installPrompt: null  // deferred PWA install event
+  rows: [],
+  exportingPdf: false,
+  installPrompt: null
 };
 
 /* ============================================================
@@ -159,6 +151,7 @@ function randomBaseAmounts(rows, min, max) {
 function buildRows() {
   const companyName  = val('companyNameField');
   const companyHp    = val('companyHpField');
+  const issuer       = val('issuerField') || companyName;
   const forText      = val('forField');
   const toText       = val('toField');
   const idText       = val('idField');
@@ -192,6 +185,8 @@ function buildRows() {
       _id:         ++rowIdCounter,
       companyName,
       companyHp,
+      issuer,
+      vatRate:     vat,
       invoice:     numbers[i],
       forText,
       toText,
@@ -251,8 +246,15 @@ function updateSummary(rows) {
   el('sumTotal').textContent = money(round2(rows.reduce((a, r) => a + r.total, 0)));
 }
 
+function updateExportButtons() {
+  el('pdfBtn').disabled = !state.rows.length || state.exportingPdf;
+  el('gsBtn').disabled = !state.rows.length;
+  el('pdfBtn').setAttribute('aria-busy', String(state.exportingPdf));
+}
+
 function renderRows(rows) {
   state.rows = rows.slice();
+  updateExportButtons();
   const tbody    = el('tbody');
   const showName = hasCompanyName();
   const showHp   = hasCompanyHp();
@@ -312,87 +314,33 @@ function deleteRow(id) {
    6. EXPORT FUNCTIONS
    ============================================================ */
 
-/**
- * TSV for clipboard — includes optional שם/ח.פ columns.
- * Numbers formatted with commas for display readability.
- */
-function rowsToTSV(rows) {
-  const showName = hasCompanyName();
-  const showHp   = hasCompanyHp();
-  const headers  = [];
-  if (showName) headers.push('שם');
-  if (showHp)   headers.push('ח.פ');
-  headers.push('מספר','עבור','לכבוד','ח.פ/ת.ז','תאריך','שעה','ללא מע"מ','מע"מ','לתשלום');
-
-  const lines = [headers.join('\t')];
-  for (const r of rows) {
-    const cells = [];
-    if (showName) cells.push(r.companyName);
-    if (showHp)   cells.push(r.companyHp);
-    cells.push(r.invoice, r.forText, r.toText, r.idText,
-               r.dateText, r.timeText,
-               money(r.base), money(r.vat), money(r.total));
-    lines.push(cells.join('\t'));
-  }
-  return lines.join('\n');
-}
-
-/**
- * CSV for download.
- *
- * Formatting rules applied:
- *
- * • Date / time  — written as ="DD/MM/YYYY" and ="HH:MM" (Google Sheets formula
- *   that evaluates to plain text). This prevents Google Sheets from auto-converting
- *   these values into date/time serial numbers, which would break Canva Bulk Create.
- *
- * • Numeric cols — written UNQUOTED (e.g. 9524.00, not "9524.00"). When a CSV
- *   value is unquoted and looks like a number, Google Sheets imports it as a real
- *   number and applies your locale's comma formatting automatically (9,524.00).
- *   Quoting the value would make Google Sheets treat it as text.
- *
- * • All other text — quoted and inner quotes escaped with "".
- */
+/** CSV preserves the displayed dates, times and monetary values when imported into Sheets. */
 function rowsToCSV(rows) {
-  const showName = hasCompanyName();
-  const showHp   = hasCompanyHp();
-
+  const showName = rows.some(row => row.companyName);
+  const showHp = rows.some(row => row.companyHp);
   const headers = [];
   if (showName) headers.push('שם');
-  if (showHp)   headers.push('ח.פ');
+  if (showHp) headers.push('ח.פ');
   headers.push('מספר','עבור','לכבוד','ח.פ/ת.ז','תאריך','שעה','ללא מע"מ','מע"מ','לתשלום');
 
-  const q = (v) => `"${String(v).replace(/"/g, '""')}"`;  // quote helper
-
-  const csvRows = [headers.map(q).join(',')];
-
-  for (const r of rows) {
+  const quote = value => '"' + String(value).replace(/"/g, '""') + '"';
+  const textCell = value => value === '' ? '' : quote('="' + String(value).replace(/"/g, '""') + '"');
+  const labelCell = value => /^[=+@-]/.test(value) ? textCell(value) : quote(value);
+  const amountCell = value => quote('=TEXT(' + value.toFixed(2) + ',"#,##0.00")');
+  const csvRows = [headers.map(quote).join(',')];
+  for (const row of rows) {
     const cells = [];
-
-    if (showName) cells.push(q(r.companyName));
-    if (showHp)   cells.push(q(r.companyHp));
-
-    // Text columns
-    cells.push(q(r.invoice), q(r.forText), q(r.toText), q(r.idText));
-
-    // Date & time — ="value" forces plain text in Google Sheets (Canva-safe)
-    cells.push(`"=""${r.dateText}"""`, `"=""${r.timeText}"""`);
-
-    // Numeric columns — TEXT formula forces "#,##0.00" display in Google Sheets
-    const fmt = (n) => `"=TEXT(${n.toFixed(2)},""#,##0.00"")"`;
-    cells.push(fmt(r.base), fmt(r.vat), fmt(r.total));
-
+    if (showName) cells.push(labelCell(row.companyName));
+    if (showHp) cells.push(textCell(row.companyHp));
+    cells.push(textCell(row.invoice), labelCell(row.forText), labelCell(row.toText),
+      textCell(row.idText), textCell(row.dateText), textCell(row.timeText));
+    cells.push(...[row.base, row.vat, row.total].map(amountCell));
     csvRows.push(cells.join(','));
   }
-
   return csvRows.join('\n');
 }
 
-function downloadCSV(rows, forGoogleSheets) {
-  const csv      = rowsToCSV(rows);
-  const blob     = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-  const baseName = sanitizeFilename(val('exportNameField'));
-  const filename = forGoogleSheets ? `${baseName}_google_sheets.csv` : `${baseName}.csv`;
+function downloadFile(blob, filename) {
   const a        = document.createElement('a');
   a.href         = URL.createObjectURL(blob);
   a.download     = filename;
@@ -410,10 +358,10 @@ let statusTimer = null;
 
 function showStatus(msg, type, autoDismiss = true) {
   const box       = el('statusBox');
+  clearTimeout(statusTimer);
   box.textContent = msg;
   box.className   = `status ${type} visible`;
   if (autoDismiss) {
-    clearTimeout(statusTimer);
     statusTimer = setTimeout(clearStatus, type === 'err' ? 6000 : 4000);
   }
 }
@@ -431,20 +379,22 @@ function clearStatus() {
 function loadSample() {
   el('companyNameField').value  = '';
   el('companyHpField').value    = '';
-  el('forField').value          = 'עבור עבודות ריצוף';
-  el('toField').value           = 'מאסטר שיפוצים';
-  el('idField').value           = '208527770';
+  el('issuerField').value       = '';
+  el('forField').value          = 'שירות לדוגמה';
+  el('toField').value           = 'לקוח לדוגמה';
+  el('idField').value           = 'DEMO-01';
   el('notesField').value        = '';
   el('vatField').value          = '18';
-  el('minField').value          = '9000';
-  el('maxField').value          = '9999';
+  el('minField').value          = '1000';
+  el('maxField').value          = '1500';
   el('rowsField').value         = '6';
-  el('invoiceStartField').value = '01/000748';
-  el('monthField').value        = '2026-02';
+  el('invoiceStartField').value = 'DEMO/000001';
+  const today = new Date();
+  el('monthField').value = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
   el('monthsSpanField').value   = '1';
   el('timeStartField').value    = '08:00';
   el('timeEndField').value      = '18:00';
-  el('exportNameField').value   = 'invoice_rows_february_2026';
+  el('exportNameField').value   = 'invoice_rows';
   el('freeNotes').value         = '';
   clearStatus();
 }
@@ -479,33 +429,54 @@ el('generatePlusBtn').addEventListener('click', () => {
   }
 });
 
-el('copyBtn').addEventListener('click', async () => {
+function exportBaseName() {
+  return sanitizeFilename(val('exportNameField')).replace(/\.(csv|pdf)$/i, '') || 'invoice_rows';
+}
+
+async function downloadPdf(templateFile) {
+  if (!state.rows.length || state.exportingPdf) return;
+  const rows = state.rows.slice();
+  const filename = exportBaseName() + '.pdf';
+  state.exportingPdf = true;
+  updateExportButtons();
+  showStatus('جارٍ تجهيز ملف PDF…', 'info', false);
   try {
-    if (!state.rows.length) throw new Error('אין טבלה להעתקה.');
-    await navigator.clipboard.writeText(rowsToTSV(state.rows));
-    showStatus('✓ הטבלה הועתקה. הדבק ישירות ב‑Excel או Google Sheets.', 'ok');
+    await new Promise(resolve => setTimeout(resolve, 0));
+    if (templateFile) await InvoiceTemplate.select(templateFile);
+    const blob = await InvoicePdf.create(rows, money);
+    downloadFile(blob, filename);
+    showStatus('تم تجهيز ملف PDF. عدد الصفحات ' + rows.length + '.', 'ok');
   } catch (err) {
-    showStatus(err.message || 'לא ניתן להעתיק.', 'err');
+    showStatus(err.message || 'تعذّر تجهيز ملف PDF.', 'err', false);
+  } finally {
+    state.exportingPdf = false;
+    updateExportButtons();
   }
+}
+
+el('pdfBtn').addEventListener('click', () => {
+  if (InvoiceTemplate.get()) {
+    downloadPdf();
+    return;
+  }
+  showStatus('اختر قالب PDF الأصلي مرّة واحدة على هذا الجهاز.', 'info', false);
+  el('templateFile').click();
 });
 
-el('csvBtn').addEventListener('click', () => {
-  try {
-    if (!state.rows.length) throw new Error('אין תוצאות לייצוא.');
-    downloadCSV(state.rows, false);
-    showStatus('✓ קובץ CSV יורד.', 'ok');
-  } catch (err) {
-    showStatus(err.message || 'שגיאה בייצוא.', 'err');
-  }
+el('templateFile').addEventListener('change', event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (file) downloadPdf(file);
 });
 
 el('gsBtn').addEventListener('click', () => {
   try {
-    if (!state.rows.length) throw new Error('אין תוצאות לייצוא.');
-    downloadCSV(state.rows, true);
-    showStatus('✓ קובץ CSV ל‑Google Sheets יורד — ייבא אותו ב‑File → Import.', 'info');
+    if (!state.rows.length) return;
+    const blob = new Blob(['\uFEFF', rowsToCSV(state.rows)], { type: 'text/csv;charset=utf-8;' });
+    downloadFile(blob, exportBaseName() + '_google_sheets.csv');
+    showStatus('ملف CSV جاهز للاستيراد في Google Sheets.', 'ok');
   } catch (err) {
-    showStatus(err.message || 'שגיאה בייצוא.', 'err');
+    showStatus(err.message || 'تعذّر تنزيل ملف CSV.', 'err');
   }
 });
 
@@ -556,7 +527,7 @@ window.addEventListener('appinstalled', () => {
    11. SERVICE WORKER REGISTRATION
    ============================================================ */
 
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register('./service-worker.js')

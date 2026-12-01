@@ -1,7 +1,8 @@
 {
-  "name": "Invoice Splitter Pro",
-  "short_name": "InvoiceSplit",
-  "description": "Generate randomized invoice rows for accounting — offline-ready PWA",
+  "name": "Invoice Splitter Pro · PDF",
+  "short_name": "Invoice PDF",
+  "description": "Generate invoice rows and download the table or a populated PDF.",
+  "id": "./?edition=pdf",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -13,19 +14,19 @@
   "categories": ["finance", "productivity", "utilities"],
   "icons": [
     {
-      "src": "icons/icon-192.svg",
+      "src": "icon-192.svg",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.svg",
+      "src": "icon-512.svg",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-maskable-512.svg",
+      "src": "icon-maskable-512.svg",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "maskable"
@@ -38,7 +39,7 @@
       "short_name": "Generate",
       "description": "Open the generator with sample data loaded",
       "url": "./?action=sample",
-      "icons": [{ "src": "icons/icon-192.svg", "sizes": "192x192" }]
+      "icons": [{ "src": "icon-192.svg", "sizes": "192x192" }]
     }
   ]
 }

@@ -1,10 +1,12 @@
-# Invoice Splitter Pro
+# Invoice Splitter Pro · PDF edition
 
 A static PWA for generating randomized invoice rows across date and time ranges —
 useful for accountants and business owners who need to distribute invoice amounts
 across a period with realistic-looking variance.
 
-**Stack:** Vanilla HTML · CSS · JavaScript — no frameworks, no build tools, no server.
+Download this branch as a ZIP, extract it, and open `index.html` in a browser. On the first PDF export, choose the supplied original template from your device. The app prepares it locally and remembers it in the browser when storage is available. The portable HTML edition includes the prepared template. Both downloads work locally.
+
+For an installed PWA, serve the extracted directory over HTTPS or localhost and open it once to cache the app.
 
 ---
 
@@ -16,7 +18,8 @@ across a period with realistic-looking variance.
 - Dates are distributed randomly across a chosen month span
 - Times are distributed randomly between a chosen start/end hour
 - VAT is calculated per-row; total = base + VAT
-- Export: Copy to clipboard (TSV), Export CSV, Export for Google Sheets
+- Download a single PDF with one template page per visible table row
+- Download a UTF-8 CSV for import into Google Sheets
 - Custom export file name
 - Installable as a PWA — works offline after first load
 
@@ -31,70 +34,27 @@ invoice-splitter/
 ├── app.js                — Business logic, rendering, export, PWA install
 ├── manifest.webmanifest  — PWA manifest
 ├── service-worker.js     — Offline caching (cache-first strategy)
-├── icons/
-│   ├── icon-192.svg          — App icon 192×192
-│   ├── icon-512.svg          — App icon 512×512
-│   └── icon-maskable-512.svg — Maskable icon for Android adaptive icons
+├── pdf-export.js         — Measured field positions, text layout and PDF composition
+├── pdf-template.js       — Local template selection and preparation
+├── assets/               — Fonts, license files and optional portable template
+├── vendor/               — jsPDF 4.2.1, pdf-lib 1.17.1 and their licenses
+├── icon-192.svg
+├── icon-512.svg
+├── icon-maskable-512.svg
 └── README.md
 ```
 
 ---
 
-## Running Locally
+## Running from a static server
 
-You need a local HTTP server (browsers block service workers on `file://` URLs).
+The project runs from a root or subdirectory. To test PWA installation locally, run the following command in the extracted directory and open `http://localhost:3000`.
 
-**Option 1 — VS Code Live Server**
-1. Install the [Live Server extension](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer)
-2. Right-click `index.html` → **Open with Live Server**
-
-**Option 2 — Node.js `http-server`**
-```bash
-npx http-server . -p 3000
-# then open http://localhost:3000
+```sh
+python -m http.server 3000
 ```
 
-**Option 3 — Python**
-```bash
-python3 -m http.server 3000
-# then open http://localhost:3000
-```
-
----
-
-## Deployment (Free, No Paid Domain Required)
-
-### ✅ Recommended: GitHub Pages (free, permanent URL)
-
-1. Create a GitHub repository (public or private)
-2. Push all project files to the repo root
-3. Go to **Settings → Pages → Source → Deploy from a branch → main → / (root)**
-4. Your app will be live at: `https://yourusername.github.io/your-repo-name/`
-
-> **Important:** If deploying to a subdirectory (not the root of a custom domain),
-> change `"start_url": "./"` in `manifest.webmanifest` to match your path,
-> e.g. `"start_url": "/your-repo-name/"`.
-
-### Netlify (drag-and-drop, instant)
-
-1. Go to [app.netlify.com](https://app.netlify.com)
-2. Drag your project folder onto the Netlify dashboard
-3. Done — you get a `*.netlify.app` URL instantly
-
-Or via CLI:
-```bash
-npm install -g netlify-cli
-netlify deploy --dir . --prod
-```
-
-### Vercel
-
-```bash
-npm install -g vercel
-vercel --prod
-```
-
-Or connect your GitHub repo at [vercel.com](https://vercel.com) and set the root directory.
+Publish this edition at its own path or domain to keep both versions available separately.
 
 ---
 
@@ -113,58 +73,17 @@ won't appear automatically. To install:
 3. Scroll down → **Add to Home Screen**
 4. Tap **Add**
 
-> iOS PWA limitations: push notifications and background sync are not available.
-> The app will work offline (UI shell) after first load.
+## Downloading the table
 
----
+**تحميل PDF** creates one file in table order, using the amounts, identifiers, dates, and VAT rate captured for each row. **Generate Rows+** prepends another batch. An individual row can be removed before either download. The optional issuer field uses the company name as its default.
 
-## Export Behavior & Known Limitations
+The PDF reuses the cleaned original page at its original size. Embedded fonts cover Hebrew, Arabic, and Latin. Text fits the measured field bounds. When a value exceeds the printable space, the app identifies its row and field.
 
-### Copy Table (TSV)
-- Copies a tab-separated table to clipboard
-- Paste directly into Excel or Google Sheets
-- **Limitation:** Numeric columns contain comma-formatted numbers (e.g. `9,450.00`).
-  Google Sheets may import these as text. Apply **Format → Number** after pasting,
-  or use **Export CSV** for clean numeric values.
+**Google Sheets** downloads `<name>_google_sheets.csv`. In Sheets choose **File → Import → Upload** and enable conversion of formulas. The CSV preserves identifier strings, dates, times, and the displayed monetary format. The PDF uses the row data directly.
 
-### Export CSV
-- Downloads `filename.csv` with a UTF-8 BOM prefix for correct Hebrew display
-- Numeric columns use plain decimals (`9450.00`) — Google Sheets reads these as numbers
-- Compatible with Excel, LibreOffice, and Google Sheets import
+## Updating the offline cache
 
-### Export for Google Sheets
-- Same as Export CSV but filename is suffixed with `_google_sheets`
-- To import: Google Sheets → **File → Import → Upload → `filename_google_sheets.csv`**
-- Select **"Detect automatically"** for separator and **"No"** for convert text to numbers
-
----
-
-## Icons: Converting SVG to PNG (Optional)
-
-SVG icons work in most modern browsers and PWAs. For maximum compatibility
-(especially iOS Safari and older Android), convert to PNG:
-
-```bash
-# Using Inkscape (free)
-inkscape icons/icon-192.svg  --export-png=icons/icon-192.png  -w 192 -h 192
-inkscape icons/icon-512.svg  --export-png=icons/icon-512.png  -w 512 -h 512
-
-# Or use https://svgtopng.com / Figma / ImageMagick
-```
-
-Then update `manifest.webmanifest` to reference the PNG files and add `"type": "image/png"`.
-
----
-
-## Bumping the Cache Version (After Updates)
-
-When you deploy new files, update the cache version in `service-worker.js`:
-
-```js
-const CACHE_VERSION = 'v2'; // was 'v1'
-```
-
-This causes the service worker to activate the new cache and discard the old one.
+When changing cached assets, update the version suffix of `cacheName` in `service-worker.js`. Cache cleanup is scoped to this edition and installation path.
 
 ---
 
@@ -183,4 +102,4 @@ This causes the service worker to activate the new cache and discard the old one
 
 ## License
 
-MIT — free to use, modify, and deploy.
+The application code is MIT licensed. The included libraries and fonts carry their own license files in `vendor/` and `assets/`. The PDF design was supplied for this edition.

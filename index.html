@@ -12,23 +12,18 @@
   <!-- iOS PWA -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="InvoiceSplit" />
-  <link rel="apple-touch-icon" href="icons/icon-192.svg" />
+  <meta name="apple-mobile-web-app-title" content="InvoiceSplit PDF" />
+  <link rel="apple-touch-icon" href="icon-192.svg" />
 
   <!-- Android / Chrome PWA -->
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="application-name" content="InvoiceSplit" />
+  <meta name="application-name" content="InvoiceSplit PDF" />
 
   <!-- Icons -->
-  <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml" />
-
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap" />
+  <link rel="icon" href="icon-192.svg" type="image/svg+xml" />
 
   <link rel="stylesheet" href="styles.css" />
-  <title>Invoice Splitter Pro</title>
+  <title>Invoice Splitter Pro · PDF</title>
 </head>
 <body>
 
@@ -55,7 +50,7 @@
           <rect x="11" y="20" width="12" height="2.5" rx="1.25" fill="#4a7fc1"/>
           <rect x="11" y="25" width="8" height="2.5" rx="1.25" fill="#4a7fc1"/>
         </svg>
-        <h1 class="brand-title">Invoice Splitter <span class="brand-accent">Pro</span></h1>
+        <h1 class="brand-title">Invoice Splitter <span class="brand-accent">PDF</span></h1>
       </div>
       <button id="headerInstallBtn" class="header-install-btn" hidden aria-label="Install app">
         <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -131,6 +126,10 @@
               <label for="companyHpField">ח.פ</label>
               <input id="companyHpField" placeholder="אופציונלי — יופיע בטבלה אם מולא" />
             </div>
+            <div class="field field-full">
+              <label for="issuerField">מפיק המסמך · PDF</label>
+              <input id="issuerField" placeholder="ברירת המחדל היא שם החברה" />
+            </div>
           </div>
         </details>
 
@@ -143,15 +142,15 @@
           <div class="form-grid">
             <div class="field">
               <label for="forField">עבור</label>
-              <input id="forField" value="עבור עבודות ריצוף" />
+              <input id="forField" />
             </div>
             <div class="field">
               <label for="toField">לכבוד</label>
-              <input id="toField" value="מאסטר שיפוצים" />
+              <input id="toField" />
             </div>
             <div class="field">
               <label for="idField">ח.פ / ת.ז</label>
-              <input id="idField" value="208527770" />
+              <input id="idField" />
             </div>
             <div class="field">
               <label for="notesField">תיאור נוסף</label>
@@ -173,11 +172,11 @@
             </div>
             <div class="field">
               <label for="minField">מינימום לשורה</label>
-              <input id="minField" type="number" min="0" step="1" value="9000" inputmode="numeric" />
+              <input id="minField" type="number" min="0" step="1" inputmode="numeric" />
             </div>
             <div class="field">
               <label for="maxField">מקסימום לשורה</label>
-              <input id="maxField" type="number" min="0" step="1" value="9999" inputmode="numeric" />
+              <input id="maxField" type="number" min="0" step="1" inputmode="numeric" />
             </div>
             <div class="field">
               <label for="rowsField">عدد الصفوف المطلوب</label>
@@ -185,11 +184,11 @@
             </div>
             <div class="field">
               <label for="invoiceStartField">מספר התחלתי</label>
-              <input id="invoiceStartField" value="01/000748" />
+              <input id="invoiceStartField" />
             </div>
             <div class="field">
               <label for="monthField">شهر البداية</label>
-              <input id="monthField" type="month" value="2026-02" />
+              <input id="monthField" type="month" />
             </div>
             <div class="field">
               <label for="monthsSpanField">التوزيع على كم شهر</label>
@@ -205,7 +204,7 @@
             </div>
             <div class="field field-full">
               <label for="exportNameField">اسم الملف عند التنزيل / الاستيراد</label>
-              <input id="exportNameField" value="invoice_rows_february_2026" />
+              <input id="exportNameField" />
             </div>
             <div class="field field-full">
               <label for="freeNotes">ملاحظات</label>
@@ -229,22 +228,17 @@
             Generate Rows+
           </button>
 
-          <!-- Row 3: Utilities -->
+          <button id="pdfBtn" class="btn btn-blue" disabled>
+            <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0L5 7m3 3 3-3M3 12v2h10v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            تحميل PDF
+          </button>
+          <button id="gsBtn" class="btn" disabled>
+            <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M2 6h12M6 6v8" stroke="currentColor" stroke-width="1.5"/></svg>
+            Google Sheets
+          </button>
           <button id="sampleBtn" class="btn">
             <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5 6h6M5 9h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
             Load Sample
-          </button>
-          <button id="copyBtn" class="btn">
-            <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3 11V3h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            Copy Table
-          </button>
-          <button id="csvBtn" class="btn">
-            <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0L5 7m3 3 3-3M3 13h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Export CSV
-          </button>
-          <button id="gsBtn" class="btn btn-blue">
-            <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M2 6h12M6 6v8" stroke="currentColor" stroke-width="1.5"/></svg>
-            Google Sheets
           </button>
           <button id="clearBtn" class="btn btn-danger">
             <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 4h10l-1 9H4L3 4zm2-2h6M6 7v4M10 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -252,18 +246,26 @@
           </button>
         </div>
 
+        <input id="templateFile" type="file" accept=".pdf,application/pdf" hidden />
         <div id="statusBox" class="status" role="alert" aria-live="polite"></div>
 
         <p class="note">
-          לא ניתן ליצור Google Sheet ישירות ללא Google API.
-          <strong>Google Sheets</strong> מוריד CSV עם BOM מוכן לייבוא ישיר —
-          תאריכים ושעות מיוצאים כטקסט רגיל (Canva-safe).
+          <strong>PDF</strong> ينزّل صفحة لكل صف بالترتيب الظاهر في الجدول.
+          <strong>Google Sheets</strong> ينزّل ملف CSV جاهز للاستيراد.
         </p>
       </section>
 
     </div>
   </main>
 
+  <script src="vendor/jspdf.min.js"></script>
+  <script src="vendor/pdf-lib.min.js"></script>
+  <script src="assets/template.js"></script>
+  <script src="assets/david.js"></script>
+  <script src="assets/arimo.js"></script>
+  <script src="assets/dejavu.js"></script>
+  <script src="pdf-template.js"></script>
+  <script src="pdf-export.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
